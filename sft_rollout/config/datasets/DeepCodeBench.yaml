@@ -1,0 +1,8 @@
+name: deepcodebench
+path: datasets/deepcodebench
+split: train
+args:
+  version: []
+  repo: "huggingface-transformers"
+  max_num: 1
+  down_sample: false

@@ -1,0 +1,46 @@
+# Python 编译文件
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# 虚拟环境
+venv/
+
+# 日志文件
+*.log
+
+# 操作系统隐藏文件
+.DS_Store
+Thumbs.db
+
+test_*.py
+test.py
+
+/repo
+/api_logs*
+/outputs
+/rollout
+/rollout_platform
+/failed
+/sft_rollout/litellm/temp/trajectory/*
+/visualization_result
+/manual_eval
+
+# data
+*sharegpt*.json
+*sharegpt*.jsonl
+data.json
+
+# image
+*.png
+
+/swe_tools/tools/tools.json
+
+*_local_script.*
+
+/.vscode
+/temp
+/.cursor
+*.zip
+/task-dir*

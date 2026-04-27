@@ -1,0 +1,11 @@
+SDK: VLLM
+provider: Qwen
+base_url: 
+api_key: 
+model: qwen3
+args:
+  temperature: 0.0
+  enable_thinking: true
+  retry_limit: 3
+  stream: false
+  timeout: 150

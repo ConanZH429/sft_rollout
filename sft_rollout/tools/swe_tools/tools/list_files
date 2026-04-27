@@ -1,0 +1,56 @@
+#!/bin/bash
+
+# Function to display usage
+usage() {
+    echo "Usage: $0 --path <absolute_path> [--ignore <glob1,glob2,...>]"
+    exit 1
+}
+
+# Parse arguments
+PATH_PARAM=""
+IGNORE_PARAM=""
+
+while [[ "$#" -gt 0 ]]; do
+    case $1 in
+        --path) PATH_PARAM="$2"; shift ;;
+        --ignore) IGNORE_PARAM="$2"; shift ;;
+        *) usage ;;
+    esac
+    shift
+done
+
+# 1. Validation: Ensure path is provided
+if [[ -z "$PATH_PARAM" ]]; then
+    echo "Error: The 'path' parameter is required."
+    usage
+fi
+
+# 2. Validation: Ensure path is absolute
+if [[ ! "$PATH_PARAM" == /* ]]; then
+    echo "Error: The path must be an absolute path (starting with /)."
+    exit 1
+fi
+
+# 3. Validation: Ensure path exists and is a directory
+if [[ ! -d "$PATH_PARAM" ]]; then
+    echo "Error: The path '$PATH_PARAM' does not exist or is not a directory."
+    exit 1
+fi
+
+# Build the find command
+# -maxdepth 1 ensures we only list the immediate directory contents
+CMD=(find "$PATH_PARAM" -maxdepth 1 -mindepth 1)
+
+# 4. Handle Ignore Patterns
+if [[ -n "$IGNORE_PARAM" ]]; then
+    # Split comma-separated string into an array
+    IFS=',' read -r -a PATTERNS <<< "$IGNORE_PARAM"
+    for pattern in "${PATTERNS[@]}"; do
+        # We use -not -path to exclude files matching the glob
+        # We append '*' to the path to match the file names correctly
+        CMD+=(-not -name "$pattern")
+    done
+fi
+
+# Execute the command and format output (basename only for clean listing)
+"${CMD[@]}" -exec basename {} \; | sort

@@ -1,0 +1,38 @@
+#!/bin/bash
+
+# Function to display usage
+usage() {
+    echo "Usage: $0 --pattern <glob_pattern> [--path <dir>]"
+    exit 1
+}
+
+PATTERN=""
+SEARCH_PATH="."
+
+# Parse arguments
+while [[ "$#" -gt 0 ]]; do
+    case $1 in
+        --pattern) PATTERN="$2"; shift ;;
+        --path) SEARCH_PATH="$2"; shift ;;
+        *) usage ;;
+    esac
+    shift
+done
+
+# 1. Validation: Pattern is required
+if [[ -z "$PATTERN" ]]; then
+    echo "Error: The 'pattern' parameter is required."
+    usage
+fi
+
+# 2. Validation: Path exists
+if [[ ! -d "$SEARCH_PATH" ]]; then
+    echo "Error: Path '$SEARCH_PATH' does not exist or is not a directory."
+    exit 1
+fi
+
+# 3. Build and Execute Search
+# We use -path to match the glob pattern against the file path
+# We use -not -path '*/.*' to exclude hidden git directories by default for speed
+# Results are sorted by modification time using 'ls -t' logic
+find "$SEARCH_PATH" -type f -name "${PATTERN##*/}" 2>/dev/null | xargs -r ls -dt 2>/dev/null

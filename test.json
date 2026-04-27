@@ -1,0 +1,6 @@
+[
+    {
+        "role": "user",
+        "content": 原来的question的值，字符串类型
+    }
+]

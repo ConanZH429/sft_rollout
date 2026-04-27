@@ -1,0 +1,31 @@
+defaults:
+  - llm@agent.llm: DeepSeek
+
+  - env: Local
+
+  - datasets: LangCodeBench
+
+  - tools@agent.tools: OpenCode
+
+  - _self_
+
+prompt_folder: sft_rollout/prompt
+
+agent:
+  name: Actor
+  args:
+    multi_tools: false
+    ori_message: true
+    fuse_reasoning: false
+
+rollout:
+  retime: 1
+  max_step: 30
+  parallel_n: 1
+  save_folder: rollout/local
+  tool_error_tolerate: false
+  n_per_data: 1
+  judge_recall: true
+  recall_threshold: 0.8
+  pass_num_per_data: 1
+  resume_judge_results: []

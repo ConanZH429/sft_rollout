@@ -1,0 +1,11 @@
+name: OpenCodeCLI
+platform: "linux"   # windows, linux,
+remote_tools_dir: 
+repo_folder: 
+mirror_folder: "/data/mirror_rollout"
+
+opencode_config_path: 
+provider: litellm
+model: glm-5
+temperature: 1.0
+user_prompt_mode:    # ori, format, guidline

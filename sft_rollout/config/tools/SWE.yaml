@@ -1,0 +1,3 @@
+# tools: ["execute_bash", "get_repo_structure", "glob", "grep", "list_files", "lsp", "read"]
+tool_name: swe_tools
+tools: ["glob", "grep", "read", "list_files"]

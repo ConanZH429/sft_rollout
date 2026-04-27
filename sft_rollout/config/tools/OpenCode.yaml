@@ -1,0 +1,2 @@
+tool_name: opencode_tools
+tools: ["glob", "grep", "read", "list"]

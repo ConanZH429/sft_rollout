@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rollout Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --bg: #0f1117;
+            --card-bg: #1a1d2e;
+            --border: #2a2d3e;
+            --text: #e4e4e7;
+            --text-dim: #9ca3af;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-orange: #f59e0b;
+            --accent-red: #ef4444;
+            --accent-purple: #8b5cf6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        select {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            min-width: 280px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        select:hover, select:focus {
+            border-color: var(--accent-blue);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .timer-badge {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .timer-badge .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-green);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px 24px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-card .label {
+            font-size: 13px;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .stat-card .sub {
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-top: 6px;
+            line-height: 1.5;
+        }
+
+        .stat-card.judge .value { color: var(--accent-blue); }
+        .stat-card.pass .value { color: var(--accent-green); }
+        .stat-card.rate .value { color: var(--accent-orange); }
+        .stat-card.time .value { font-size: 14px; color: var(--accent-purple); line-height: 1.8; }
+        .stat-card.dist-q .value { color: #ec4899; }
+
+        .time-range-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 24px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 20px;
+            flex-wrap: wrap;
+        }
+
+        .time-range-bar .range-label {
+            font-size: 13px;
+            color: var(--text-dim);
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
+
+        .time-range-bar input[type="datetime-local"] {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 7px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s;
+            color-scheme: dark;
+        }
+
+        .time-range-bar input[type="datetime-local"]:hover,
+        .time-range-bar input[type="datetime-local"]:focus {
+            border-color: var(--accent-blue);
+        }
+
+        .time-range-bar .sep {
+            color: var(--text-dim);
+            font-size: 13px;
+        }
+
+        .btn-sm {
+            padding: 7px 14px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-apply {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .btn-apply:hover {
+            opacity: 0.85;
+        }
+
+        .btn-reset {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+        }
+
+        .btn-reset:hover {
+            border-color: var(--accent-orange);
+            color: var(--accent-orange);
+        }
+
+        .time-range-bar .quick-btns {
+            display: flex;
+            gap: 6px;
+            margin-left: auto;
+        }
+
+        .btn-quick {
+            padding: 5px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            background: transparent;
+            color: var(--text-dim);
+            transition: all 0.2s;
+        }
+
+        .btn-quick:hover {
+            border-color: var(--accent-purple);
+            color: var(--accent-purple);
+        }
+
+        .btn-quick.active {
+            border-color: var(--accent-purple);
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--accent-purple);
+        }
+
+        .chart-container {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            position: relative;
+        }
+
+        .chart-container h2 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text);
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 420px;
+        }
+
+        .loading-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 17, 23, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            z-index: 10;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .loading-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent-blue);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-dim);
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 16px;
+            opacity: 0.4;
+        }
+
+        .empty-state p {
+            font-size: 15px;
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 16px; }
+            .header { flex-direction: column; align-items: flex-start; }
+            select { min-width: 100%; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Rollout Dashboard</h1>
+        <div class="controls">
+            <select id="folderSelect">
+                <option value="">-- 选择一个 rollout 文件夹 --</option>
+            </select>
+            <button class="btn btn-primary" id="refreshBtn" onclick="manualRefresh()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                立即刷新
+            </button>
+            <div class="timer-badge">
+                <span class="dot"></span>
+                <span id="countdown">30</span>s 后自动刷新
+            </div>
+        </div>
+    </div>
+
+    <div class="stats-grid" id="statsGrid">
+        <div class="stat-card judge">
+            <div class="label">Judge Result 文件数</div>
+            <div class="value" id="judgeCount">-</div>
+            <div class="sub" id="judgeTime">等待选择文件夹</div>
+        </div>
+        <div class="stat-card pass">
+            <div class="label">Pass Judge Result 文件数</div>
+            <div class="value" id="passCount">-</div>
+            <div class="sub" id="passTime">等待选择文件夹</div>
+        </div>
+        <div class="stat-card rate">
+            <div class="label">当前通过率</div>
+            <div class="value" id="passRate">-</div>
+            <div class="sub">pass_judge_result / judge_result</div>
+        </div>
+        <div class="stat-card dist-q">
+            <div class="label">Pass 不同 question_id</div>
+            <div class="value" id="distinctQuestion">-</div>
+            <div class="sub" id="distinctQuestionSub">解析轨迹中的 question.id</div>
+        </div>
+        <div class="stat-card time">
+            <div class="label">文件分布时间段</div>
+            <div class="value" id="timeRange">等待选择文件夹</div>
+        </div>
+    </div>
+
+    <div class="time-range-bar" id="timeRangeBar">
+        <span class="range-label">时间区间</span>
+        <input type="datetime-local" id="rangeStart" step="60">
+        <span class="sep">~</span>
+        <input type="datetime-local" id="rangeEnd" step="60">
+        <button class="btn-sm btn-apply" onclick="applyTimeRange()">应用</button>
+        <button class="btn-sm btn-reset" onclick="resetTimeRange()">重置</button>
+        <div class="quick-btns">
+            <button class="btn-quick" data-hours="1" onclick="quickRange(1)">最近 1h</button>
+            <button class="btn-quick" data-hours="3" onclick="quickRange(3)">最近 3h</button>
+            <button class="btn-quick" data-hours="6" onclick="quickRange(6)">最近 6h</button>
+            <button class="btn-quick" data-hours="12" onclick="quickRange(12)">最近 12h</button>
+            <button class="btn-quick" data-hours="24" onclick="quickRange(24)">最近 24h</button>
+        </div>
+    </div>
+
+    <div class="chart-container">
+        <h2>文件数量与 pass 不同 question_id 累计（30s 采样间隔）</h2>
+        <div class="chart-wrapper">
+            <canvas id="mainChart"></canvas>
+            <div class="loading-overlay" id="loadingOverlay">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let chart = null;
+        let autoTimer = null;
+        let countdownTimer = null;
+        let countdown = 30;
+        const REFRESH_INTERVAL = 30;
+
+        let dataTimeMin = null;
+        let dataTimeMax = null;
+        let userStart = null;
+        let userEnd = null;
+        let activeQuickHours = null;
+
+        const folderSelect = document.getElementById('folderSelect');
+        const countdownEl = document.getElementById('countdown');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const rangeStartEl = document.getElementById('rangeStart');
+        const rangeEndEl = document.getElementById('rangeEnd');
+
+        async function loadFolders() {
+            try {
+                const res = await fetch('/api/folders');
+                const data = await res.json();
+                data.folders.forEach(f => {
+                    const opt = document.createElement('option');
+                    opt.value = f;
+                    opt.textContent = f;
+                    folderSelect.appendChild(opt);
+                });
+            } catch (e) {
+                console.error('Failed to load folders:', e);
+            }
+        }
+
+        folderSelect.addEventListener('change', () => {
+            if (folderSelect.value) {
+                dataTimeMin = null;
+                dataTimeMax = null;
+                userStart = null;
+                userEnd = null;
+                activeQuickHours = null;
+                rangeStartEl.value = '';
+                rangeEndEl.value = '';
+                document.querySelectorAll('.btn-quick').forEach(b => b.classList.remove('active'));
+                fetchAll();
+                resetAutoRefresh();
+            }
+        });
+
+        function showLoading(show) {
+            loadingOverlay.classList.toggle('active', show);
+        }
+
+        async function fetchStats() {
+            const folder = folderSelect.value;
+            if (!folder) return;
+            try {
+                const res = await fetch(`/api/stats?folder=${encodeURIComponent(folder)}`);
+                const data = await res.json();
+
+                document.getElementById('judgeCount').textContent = data.judge_count.toLocaleString();
+                document.getElementById('passCount').textContent = data.pass_count.toLocaleString();
+                document.getElementById('passRate').textContent = data.pass_rate + '%';
+                document.getElementById('distinctQuestion').textContent =
+                    (data.pass_distinct_question != null ? data.pass_distinct_question : 0).toLocaleString();
+                document.getElementById('distinctQuestionSub').textContent =
+                    data.traj_source
+                        ? `question.id 来源: ${data.traj_source}`
+                        : 'question.id 来源: —';
+
+                document.getElementById('judgeTime').textContent =
+                    data.judge_time_range ? `Judge: ${data.judge_time_range}` : '暂无数据';
+                document.getElementById('passTime').textContent =
+                    data.pass_time_range ? `Pass: ${data.pass_time_range}` : '暂无数据';
+
+                const rangeEl = document.getElementById('timeRange');
+                let rangeHtml = '';
+                if (data.judge_time_range) rangeHtml += `Judge: ${data.judge_time_range} <span style="color:var(--accent-orange)">(${data.judge_duration})</span>`;
+                if (data.pass_time_range) rangeHtml += `<br>Pass: ${data.pass_time_range} <span style="color:var(--accent-orange)">(${data.pass_duration})</span>`;
+                rangeEl.innerHTML = rangeHtml || '暂无数据';
+            } catch (e) {
+                console.error('Failed to fetch stats:', e);
+            }
+        }
+
+        async function fetchHistory() {
+            const folder = folderSelect.value;
+            if (!folder) return;
+            showLoading(true);
+            try {
+                let url = `/api/history?folder=${encodeURIComponent(folder)}`;
+                if (userStart) url += `&start=${userStart}`;
+                if (userEnd) url += `&end=${userEnd}`;
+                const res = await fetch(url);
+                const data = await res.json();
+
+                if (data.time_range_min && !dataTimeMin) {
+                    dataTimeMin = data.time_range_min;
+                    dataTimeMax = data.time_range_max;
+                    if (!rangeStartEl.value) rangeStartEl.value = dataTimeMin;
+                    if (!rangeEndEl.value) rangeEndEl.value = dataTimeMax;
+                }
+                renderChart(data);
+            } catch (e) {
+                console.error('Failed to fetch history:', e);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function localDatetimeToTimestamp(val) {
+            if (!val) return null;
+            return new Date(val).getTime() / 1000;
+        }
+
+        function applyTimeRange() {
+            activeQuickHours = null;
+            document.querySelectorAll('.btn-quick').forEach(b => b.classList.remove('active'));
+            userStart = localDatetimeToTimestamp(rangeStartEl.value);
+            userEnd = localDatetimeToTimestamp(rangeEndEl.value);
+            fetchAll();
+        }
+
+        function resetTimeRange() {
+            activeQuickHours = null;
+            document.querySelectorAll('.btn-quick').forEach(b => b.classList.remove('active'));
+            userStart = null;
+            userEnd = null;
+            if (dataTimeMin) {
+                rangeStartEl.value = dataTimeMin;
+                rangeEndEl.value = dataTimeMax;
+            }
+            fetchAll();
+        }
+
+        function quickRange(hours) {
+            activeQuickHours = hours;
+            document.querySelectorAll('.btn-quick').forEach(b => {
+                b.classList.toggle('active', parseInt(b.dataset.hours) === hours);
+            });
+            const now = new Date();
+            const start = new Date(now.getTime() - hours * 3600 * 1000);
+            rangeStartEl.value = toLocalDatetimeStr(start);
+            rangeEndEl.value = toLocalDatetimeStr(now);
+            userStart = start.getTime() / 1000;
+            userEnd = now.getTime() / 1000;
+            fetchAll();
+        }
+
+        function toLocalDatetimeStr(date) {
+            const pad = n => String(n).padStart(2, '0');
+            return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+        }
+
+        function renderChart(data) {
+            const ctx = document.getElementById('mainChart').getContext('2d');
+
+            if (chart) {
+                chart.destroy();
+            }
+
+            const skipLabels = Math.max(1, Math.floor(data.labels.length / 40));
+
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [
+                        {
+                            label: 'judge_result',
+                            data: data.judge_series,
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            borderWidth: 2.5,
+                            pointRadius: 0,
+                            pointHoverRadius: 5,
+                            pointHoverBackgroundColor: '#3b82f6',
+                            fill: true,
+                            tension: 0.3,
+                            borderDash: [],
+                            yAxisID: 'y',
+                        },
+                        {
+                            label: 'pass_judge_result',
+                            data: data.pass_series,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            borderWidth: 2.5,
+                            pointRadius: 0,
+                            pointHoverRadius: 5,
+                            pointHoverBackgroundColor: '#10b981',
+                            fill: true,
+                            tension: 0.3,
+                            borderDash: [6, 3],
+                            yAxisID: 'y',
+                        },
+                        {
+                            label: '通过率 (%)',
+                            data: data.rate_series,
+                            borderColor: '#f59e0b',
+                            backgroundColor: 'rgba(245, 158, 11, 0.05)',
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            pointHoverRadius: 5,
+                            pointHoverBackgroundColor: '#f59e0b',
+                            fill: false,
+                            tension: 0.3,
+                            borderDash: [3, 2],
+                            yAxisID: 'yRate',
+                        },
+                        {
+                            label: 'pass 不同 question_id（累计）',
+                            data: data.pass_distinct_question_series || [],
+                            borderColor: '#ec4899',
+                            backgroundColor: 'rgba(236, 72, 153, 0.08)',
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            pointHoverRadius: 5,
+                            pointHoverBackgroundColor: '#ec4899',
+                            fill: false,
+                            tension: 0.3,
+                            borderDash: [2, 2],
+                            yAxisID: 'y',
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#e4e4e7',
+                                font: { size: 13 },
+                                usePointStyle: true,
+                                pointStyle: 'rectRounded',
+                                padding: 20,
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(26, 29, 46, 0.95)',
+                            titleColor: '#e4e4e7',
+                            bodyColor: '#9ca3af',
+                            borderColor: '#2a2d3e',
+                            borderWidth: 1,
+                            padding: 12,
+                            cornerRadius: 8,
+                            callbacks: {
+                                title: (items) => items[0].label,
+                                label: (item) => {
+                                    const name = item.dataset.label;
+                                    const val = item.dataset.yAxisID === 'yRate'
+                                        ? item.parsed.y.toFixed(2) + '%'
+                                        : item.parsed.y.toLocaleString();
+                                    return `  ${name}: ${val}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: '#6b7280',
+                                maxRotation: 45,
+                                autoSkip: true,
+                                maxTicksLimit: 30,
+                                font: { size: 11 },
+                            },
+                            grid: {
+                                color: 'rgba(42, 45, 62, 0.5)',
+                            }
+                        },
+                        y: {
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: '数量（文件 / 去重累计）',
+                                color: '#6b7280',
+                                font: { size: 12 },
+                            },
+                            ticks: {
+                                color: '#6b7280',
+                                font: { size: 11 },
+                            },
+                            grid: {
+                                color: 'rgba(42, 45, 62, 0.5)',
+                            },
+                            beginAtZero: true,
+                        },
+                        yRate: {
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: '通过率 (%)',
+                                color: '#f59e0b',
+                                font: { size: 12 },
+                            },
+                            ticks: {
+                                color: '#f59e0b',
+                                font: { size: 11 },
+                                callback: (v) => v + '%',
+                            },
+                            grid: {
+                                drawOnChartArea: false,
+                            },
+                            min: 0,
+                            max: 100,
+                        }
+                    },
+                    animation: {
+                        duration: 800,
+                        easing: 'easeInOutQuart',
+                    }
+                }
+            });
+        }
+
+        async function fetchAll() {
+            await Promise.all([fetchStats(), fetchHistory()]);
+        }
+
+        function manualRefresh() {
+            fetchAll();
+            resetAutoRefresh();
+        }
+
+        function resetAutoRefresh() {
+            clearInterval(autoTimer);
+            clearInterval(countdownTimer);
+            countdown = REFRESH_INTERVAL;
+            countdownEl.textContent = countdown;
+
+            countdownTimer = setInterval(() => {
+                countdown--;
+                if (countdown < 0) countdown = REFRESH_INTERVAL;
+                countdownEl.textContent = countdown;
+            }, 1000);
+
+            autoTimer = setInterval(() => {
+                if (folderSelect.value) {
+                    if (activeQuickHours) {
+                        const now = new Date();
+                        const start = new Date(now.getTime() - activeQuickHours * 3600 * 1000);
+                        rangeStartEl.value = toLocalDatetimeStr(start);
+                        rangeEndEl.value = toLocalDatetimeStr(now);
+                        userStart = start.getTime() / 1000;
+                        userEnd = now.getTime() / 1000;
+                    }
+                    fetchAll();
+                }
+                countdown = REFRESH_INTERVAL;
+            }, REFRESH_INTERVAL * 1000);
+        }
+
+        loadFolders();
+        resetAutoRefresh();
+    </script>
+</body>
+</html>

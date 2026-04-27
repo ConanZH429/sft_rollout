@@ -1,0 +1,32 @@
+defaults:
+  - llm@agent.llm: DeepSeek
+
+  - env: Sandbox
+
+  - datasets@datasets.deepcodebench: DeepCodeBench
+
+  - datasets@datasets.langcodebench: LangCodeBench
+
+  - tools@agent.tools: OpenCode
+
+  - _self_
+
+prompt_folder: sft_rollout/prompt
+
+datasets:
+  datasets: ["deepcodebench"]
+
+agent:
+  name: Actor
+  args:
+    multi_tools: false
+    ori_message: true
+    fuse_reasoning: false
+
+rollout:
+  retime: 1
+  max_step: 30
+  parallel_n: 1
+  save_folder: rollout/local
+  tool_error_tolerate: false
+  n_per_data: 1

@@ -1,0 +1,99 @@
+#!/bin/bash
+
+# execute_bash - Bash execution wrapper for SWE agents
+# Usage: execute_bash --command <cmd> [--timeout <seconds>] [--description <text>]
+
+set -o pipefail
+
+DEFAULT_TIMEOUT=120
+MAX_TIMEOUT=600
+
+BLOCKED_COMMANDS=(
+    "ipython"
+    "jupyter"
+    "pip"
+    "nohup"
+    "venv"
+)
+
+die() {
+    echo "Error: $1" >&2
+    exit 1
+}
+
+check_blocked_commands() {
+    local cmd="$1"
+
+    for blocked in "${BLOCKED_COMMANDS[@]}"; do
+        if [[ "$cmd" =~ (^|[|;&[:space:]])$blocked([[:space:]]|$) ]]; then
+            die "Blocked command: '$blocked'"
+        fi
+    done
+}
+
+main() {
+    local cmd=""
+    local timeout_val="$DEFAULT_TIMEOUT"
+    local description=""
+
+    # Parse all arguments as flags
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --command)
+                cmd="$2"
+                shift 2
+                ;;
+            --timeout)
+                timeout_val="$2"
+                shift 2
+                ;;
+            --description)
+                description="$2"
+                shift 2
+                ;;
+            *)
+                die "Unknown argument: $1"
+                ;;
+        esac
+    done
+    
+    # Log description if provided (optional)
+    if [[ -n "$description" ]]; then
+        echo "[Description: $description]"
+    fi
+
+    # Validate command
+    if [[ -z "$cmd" ]]; then
+        die "Missing required argument: --command"
+    fi
+
+    if [[ -z "${cmd// }" ]]; then
+        die "Empty command"
+    fi
+
+    # Ensure timeout is a number
+    if ! [[ "$timeout_val" =~ ^[0-9]+$ ]]; then
+        die "Invalid timeout: must be a number"
+    fi
+
+    # Cap timeout at MAX_TIMEOUT
+    if [[ "$timeout_val" -gt "$MAX_TIMEOUT" ]]; then
+        timeout_val="$MAX_TIMEOUT"
+    fi
+
+    # Check for blocked commands
+    check_blocked_commands "$cmd"
+
+
+    # Execute command
+    timeout "$timeout_val" bash -c "$cmd"
+    local exit_code=$?
+
+    if [[ $exit_code -eq 124 ]]; then
+        die "Command timed out after ${timeout_val}s"
+    fi
+
+    exit $exit_code
+}
+
+main "$@"

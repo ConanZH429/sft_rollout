@@ -1,0 +1,14 @@
+SDK: OpenAI
+provider: DeepSeek
+base_url: https://yibuapi.com/v1
+api_key: 
+model: deepseek-v3.2
+# base_url: https://api.deepseek.com
+# api_key: 
+# model: deepseek-reasoner
+args:
+  temperature: 0.0
+  enable_thinking: true
+  retry_limit: 3
+  timeout: 300
+  stream: false

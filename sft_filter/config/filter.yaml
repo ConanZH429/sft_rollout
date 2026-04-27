@@ -1,0 +1,38 @@
+filter_methods:
+  - sharegpt
+  - completion
+  - recall
+
+sharegpt:
+  parallel_n: 10
+  mode: single
+  args:
+
+completion:
+  parallel_n: 10
+  mode: single
+  args:
+
+recall:
+  parallel_n: 10
+  mode: single
+  args:
+    recall_threshold: 1.0
+
+slow_reasoning:
+  parallel_n: 10
+  mode: single
+  args:
+
+tool_connect:
+  parallel_n: 10
+  mode: single
+  args:
+
+transform:
+  parallel_n: 10
+  format: panguml_2_0
+  from_model: glm-5
+  thinking: true
+
+task_run_folder: 

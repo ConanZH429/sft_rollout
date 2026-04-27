@@ -1,0 +1,5 @@
+name: LocalEnvironmentOpenCode
+platform: "windows"   # windows, linux,
+remote_tools_dir: 
+repo_folder: "../repo"
+mirror_folder: "../mirror"

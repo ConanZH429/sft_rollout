@@ -1,0 +1,30 @@
+defaults:
+  - env: OpenCodeCLI
+
+  # - env: ClaudeCodeCLI
+
+  - datasets: LangCodeBench
+
+  - _self_
+
+test: false
+
+rollout:
+  retime: 1
+  max_step: 250
+  parallel_n: 1
+  save_folder: rollout/local
+  n_per_data: 1
+  judge_recall: true
+  recall_threshold: 0.8
+  pass_num_per_data: 1
+  resume_judge_results: []
+
+agent:
+  llm:
+    base_url:
+    api_key:
+
+litellm:
+  host: 127.0.0.1
+  port: 4000

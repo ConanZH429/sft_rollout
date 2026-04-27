@@ -1,0 +1,9 @@
+SDK: Cursor
+provider: Cursor
+api_key: 
+model: claude-4.5-opus-high-thinking
+base_url: ""
+args:
+  extra_body:
+    enable_thinking: true
+  retry_limit: 3

@@ -1,0 +1,14 @@
+defaults:
+  - llm@judge.llm: DeepSeek
+
+  - _self_
+
+prompt_folder: sft_judge/prompt
+
+judge:
+  # methods: ["answer_acc", "answer_recall", "answer_f1", "retrieval_f1"]
+  # methods: ["answer_f1", "retrieval_f1"]
+  methods: ["answer_recall"]
+  parallel_n: 30
+
+task_run_folder:

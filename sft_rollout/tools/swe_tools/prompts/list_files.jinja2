@@ -1,0 +1,6 @@
+Performs a shallow listing of the immediate contents (files and directories) within the specified directory.
+
+Usage:
+  - The path parameter must be an absolute path, not a relative path.
+  - The ignore parameter accepts an array of patterns (e.g., ["*.log", "node_modules"]). These patterns are matched against the base name of the file or directory using find -not -name. Do not include path slashes or recursive globstars (like **/).
+  - You should generally prefer the {{ glob_tool_name }} and {{ grep_tool_name }} tools, if you know which directories to search.

@@ -1,0 +1,71 @@
+model_list:
+  - model_name: deepseek-reasoner
+    litellm_params:
+      model: deepseek/deepseek-reasoner
+      api_base: https://az.gptplus5.com/v1
+      api_key: 
+  
+  - model_name: glm-4.7
+    litellm_params:
+      model: zai/glm-4.7
+      api_base: https://az.gptplus5.com/v1
+      api_key: 
+  
+  - model_name: deepseek-v3.2
+    litellm_params:
+      model: deepseek/deepseek-v3.2
+      api_base: https://az.gptplus5.com/v1
+      api_key: 
+      extra_body:
+        thinking:
+          type: enabled
+  
+  - model_name: glm-5
+    litellm_params:
+      model: zai/glm-5
+      api_base: https://yibuapi.com/v1
+      api_key: sk-ta7KbddNXtGnBksbeRh5O7XGPhTxuIRF7r8KXZ8rdMAtraXK
+      extra_body:
+        thinking:
+          # type: enabled
+          type: disabled
+  
+  - model_name: glm-5-thinking
+    litellm_params:
+      model: zai/glm-5-thinking
+      api_base: https://yibuapi.com/v1
+      api_key: sk-ta7KbddNXtGnBksbeRh5O7XGPhTxuIRF7r8KXZ8rdMAtraXK
+      extra_body:
+        thinking:
+          # type: enabled
+          type: disabled
+  
+  # - model_name: glm-5
+  #   litellm_params:
+  #     model: zai/glm-5
+  #     api_base: https://open.bigmodel.cn/api/paas/v4
+  #     api_key: 4cf475d0ffb343179c3085f0ffebb997.Ijcowi4FArnFXoWY
+      # extra_body:
+      #   thinking:
+      #     type: enabled
+  
+  - model_name: MiniMax-M2.5
+    litellm_params:
+      model: minimax/MiniMax-M2.5
+      api_base: https://az.gptplus5.com/v1
+      api_key: 
+      extra_body:
+        reasoning_split: true
+  
+  - model_name: pangu_auto
+    litellm_params:
+      model: pangu/pangu_auto
+      api_base: https://az.gptplus5.com/v1
+      api_key: sk-pangu
+      extra_headers:
+        csb-token: f6d5a165f6w15ds6af16r8a65df
+  
+  # - model_name: qwen3
+  #   litellm_params:
+  #   model: hosted_vllm/qwen3
+  #   api_base: 

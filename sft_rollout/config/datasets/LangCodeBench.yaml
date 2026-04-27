@@ -1,0 +1,8 @@
+name: langcodebench
+path: datasets/langcodebench
+split: train
+args:
+  version: ["deepcodebench", "v1"]
+  repo: "all"
+  max_num: 1
+  down_sample: false

@@ -1,0 +1,9 @@
+Reads a file from the filesystem.
+
+Usage:
+- The path parameter must be an absolute path, not a relative path
+- By default, it reads the entire file
+- You can optionally specify a view_range [start_line, end_line] to read specific lines (1-indexed). Use -1 for end_line to read until end of file.
+- Any lines longer than 2000 characters will be truncated
+- For Python files larger than 110 lines, a condensed view is automatically enabled that elides large function bodies
+- Use --concise True to explicitly enable condensed view for Python files

@@ -1,0 +1,9 @@
+SDK: OpenAI
+provider: Claude
+base_url: https://az.gptplus5.com/v1
+api_key: 
+model: claude-sonnet-4-5-20250929-thinking
+args:
+  temperature: 0.0
+  enable_thinking: true
+  retry_limit: 3

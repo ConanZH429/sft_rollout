@@ -1,0 +1,4 @@
+name: SandboxEnvironment
+platform: 
+remote_tools_dir: "/tools"
+repo_folder: "/app"

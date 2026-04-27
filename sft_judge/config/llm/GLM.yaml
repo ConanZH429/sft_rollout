@@ -1,0 +1,11 @@
+SDK: OpenAI
+provider: ZAI
+base_url: https://az.gptplus5.com/v1
+api_key: 
+model: glm-4.7
+args:
+  temperature: 0.0
+  enable_thinking: true
+  retry_limit: 3
+  timeout: 150
+  stream: false

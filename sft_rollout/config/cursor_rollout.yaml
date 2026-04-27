@@ -1,0 +1,33 @@
+defaults:
+  - llm@judge.llm: DeepSeek
+  
+  - llm@agent.llm: Cursor
+
+  - _self_
+
+prompt_folder: sft_rollout/prompt
+
+dataset:
+  name: DeepCodeBench
+  path: datasets/deepcodebench
+  split: train
+  args: {
+    "repo": "transformers",
+    "max_num": 1
+  }
+
+judge:
+  methods: ["f1"]
+  parallel_n: 10
+
+agent:
+  name: CursorCloudAgent  # CursorCloudAgent
+  args: {}
+
+env:
+  name: CursorCloud       # CursorCloud, Local
+  args: {}
+
+rollout:
+  parallel_n: 2
+  save_folder: rollout/deepcodebench/local

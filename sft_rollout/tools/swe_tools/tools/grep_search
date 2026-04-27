@@ -1,0 +1,49 @@
+#!/bin/bash
+
+# Function to display usage
+usage() {
+    echo "Usage: $0 --pattern <regex> [--path <dir>] [--include <glob>]"
+    exit 1
+}
+
+PATTERN=""
+SEARCH_PATH="."
+INCLUDE_GLOB=""
+
+# Parse arguments
+while [[ "$#" -gt 0 ]]; do
+    case $1 in
+        --pattern) PATTERN="$2"; shift ;;
+        --path) SEARCH_PATH="$2"; shift ;;
+        --include) INCLUDE_GLOB="$2"; shift ;;
+        *) usage ;;
+    esac
+    shift
+done
+
+# 1. Validation: Pattern is required
+if [[ -z "$PATTERN" ]]; then
+    echo "Error: The 'pattern' parameter is required."
+    usage
+fi
+
+# 2. Validation: Path exists
+if [[ ! -d "$SEARCH_PATH" ]]; then
+    echo "Error: Path '$SEARCH_PATH' does not exist or is not a directory."
+    exit 1
+fi
+
+# 3. Build the Grep command
+# -l: Only print filenames
+# -E: Use Extended Regular Expressions (full regex syntax)
+# -r: Recursive search
+GREP_CMD=("grep" "-lE" "-r" "$PATTERN")
+
+if [[ -n "$INCLUDE_GLOB" ]]; then
+    GREP_CMD+=("--include=$INCLUDE_GLOB")
+fi
+
+# 4. Execute and Sort by Modification Time
+# We use xargs and ls -dt to sort the files found by grep by time
+# then pipe to head to prevent overflow if the result set is massive
+"${GREP_CMD[@]}" "$SEARCH_PATH" 2>/dev/null | xargs -r ls -dt | sort -u -t' ' -k1,1 2>/dev/null || "${GREP_CMD[@]}" "$SEARCH_PATH"

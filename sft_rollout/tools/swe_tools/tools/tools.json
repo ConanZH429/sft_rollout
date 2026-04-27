@@ -1,0 +1,158 @@
+[
+    {
+        "type": "function",
+        "function": {
+            "name": "glob",
+            "description": "- Fast file pattern matching tool that works with any codebase size\n- Supports glob patterns like \"**/*.js\" or \"src/**/*.ts\"\n- Returns matching file paths sorted by modification time\n- Use this tool when you need to find files by name patterns\n- You have the capability to call multiple tools in a single response. It is always better to speculatively perform multiple searches as a batch that are potentially useful.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "pattern": {
+                        "type": "string",
+                        "description": "The glob pattern to match files against"
+                    },
+                    "path": {
+                        "type": "string",
+                        "description": "The directory to search in. If not specified, the current working directory will be used. IMPORTANT: Omit this field to use the default directory. DO NOT enter \"undefined\" or \"null\" - simply omit it for the default behavior. Must be a valid directory path if provided."
+                    }
+                },
+                "required": [
+                    "pattern"
+                ]
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_content",
+            "description": "A powerful search tool built on ripgrep\n\nUsage:\n- ALWAYS use search_content for search tasks. NEVER invoke `grep` or `rg` as a Bash command. The search_content tool has been optimized for correct permissions and access.\n- Supports full regex syntax (e.g., \"log.*Error\", \"function\\s+\\w+\")\n- Filter files with glob parameter (e.g., \"*.js\", \"**/*.tsx\") or type parameter (e.g., \"js\", \"py\", \"rust\")\n- Output modes: \"content\" shows matching lines, \"files_with_matches\" shows only file paths (default), \"count\" shows match counts\n- Pattern syntax: Uses ripgrep (not grep) - literal braces need escaping (use `interface\\{\\}` to find `interface{}` in Go code)\n- Multiline matching: By default patterns match within single lines only. For cross-line patterns like `struct \\{[\\s\\S]*?field`, use `multiline: true`",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "pattern": {
+                        "type": "string",
+                        "description": "The regular expression pattern to search for in file contents"
+                    },
+                    "path": {
+                        "type": "string",
+                        "description": "File or directory to search in (rg PATH). Defaults to current working directory."
+                    },
+                    "glob": {
+                        "type": "string",
+                        "description": "Glob pattern to filter files (e.g. \"*.js\", \"*.{ts,tsx}\") - maps to rg --glob. When unspecified, matches all files."
+                    },
+                    "output_mode": {
+                        "type": "string",
+                        "enum": [
+                            "content",
+                            "files_with_matches",
+                            "count"
+                        ],
+                        "description": "Output mode: \"content\" shows matching lines (supports -A/-B/-C context, -n line numbers, head_limit), \"files_with_matches\" shows file paths (supports head_limit), \"count\" shows match counts (supports head_limit). Defaults to \"files_with_matches\"."
+                    },
+                    "-B": {
+                        "type": "number",
+                        "default": 0,
+                        "description": "Number of lines to show before each match (rg -B). Requires output_mode: \"content\", ignored otherwise."
+                    },
+                    "-A": {
+                        "type": "number",
+                        "default": 0,
+                        "description": "Number of lines to show after each match (rg -A). Requires output_mode: \"content\", ignored otherwise."
+                    },
+                    "-C": {
+                        "type": "number",
+                        "default": 0,
+                        "description": "Number of lines to show before and after each match (rg -C). Requires output_mode: \"content\", ignored otherwise."
+                    },
+                    "-n": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "Show line numbers in output (rg -n). Requires output_mode: \"content\", ignored otherwise."
+                    },
+                    "-i": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "Case insensitive search (rg -i)"
+                    },
+                    "type": {
+                        "type": "string",
+                        "description": "File type to search (rg --type). Common types: js, py, rust, go, java, etc. More efficient than include for standard file types. When unspecified, matches all files."
+                    },
+                    "head_limit": {
+                        "type": "number",
+                        "description": "Limit output to first N lines/entries, equivalent to \"| head -N\". Works across all output modes: content (limits output lines), files_with_matches (limits file paths), count (limits count entries). When unspecified, shows all results from ripgrep."
+                    },
+                    "multiline": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "Enable multiline mode where . matches newlines and patterns can span lines (rg -U --multiline-dotall)."
+                    }
+                },
+                "required": [
+                    "pattern"
+                ]
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "read",
+            "description": "Reads a file from the filesystem.\n\nUsage:\n- The path parameter must be an absolute path, not a relative path\n- By default, it reads the entire file\n- You can optionally specify a view_range [start_line, end_line] to read specific lines (1-indexed). Use -1 for end_line to read until end of file.\n- Any lines longer than 2000 characters will be truncated\n- For Python files larger than 110 lines, a condensed view is automatically enabled that elides large function bodies\n- Use --concise True to explicitly enable condensed view for Python files",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "path": {
+                        "type": "string",
+                        "description": "Absolute path to the file to read"
+                    },
+                    "view_range": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        },
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "description": "Line range to view [start_line, end_line]. Use -1 for end_line to read until end of file. Indexing starts at 1."
+                    },
+                    "concise": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "Enable condensed view for Python files, eliding large function bodies."
+                    }
+                },
+                "required": [
+                    "path"
+                ]
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "list_files",
+            "description": "Performs a shallow listing of the immediate contents (files and directories) within the specified directory.\n\nUsage:\n  - The path parameter must be an absolute path, not a relative path.\n  - The ignore parameter accepts an array of patterns (e.g., [\"*.log\", \"node_modules\"]). These patterns are matched against the base name of the file or directory using find -not -name. Do not include path slashes or recursive globstars (like **/).\n  - You should generally prefer the glob and search_content tools, if you know which directories to search.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "path": {
+                        "type": "string",
+                        "description": "The absolute path to the directory to list (must be absolute, not relative)"
+                    },
+                    "ignore": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "List of glob patterns to ignore"
+                    }
+                },
+                "required": [
+                    "path"
+                ]
+            }
+        }
+    }
+]

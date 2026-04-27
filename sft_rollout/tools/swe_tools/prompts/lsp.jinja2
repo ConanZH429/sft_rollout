@@ -1,0 +1,13 @@
+Python code intelligence tool for navigating and understanding codebases.
+
+Commands:
+- `definition`: Find where a symbol (function, class, variable) is defined
+- `references`: Find all usages of a symbol across the codebase
+- `hover`: Get type information and docstrings for a symbol
+
+Output: Returns JSON with a `found` boolean and relevant data.
+
+Usage notes:
+- Line numbers are 1-indexed (same as displayed in editors or `cat -n`)
+- Use `occurrence` when a symbol appears multiple times on the same line (e.g., `name = name.strip()` has `name` twice)
+- Only works with Python files

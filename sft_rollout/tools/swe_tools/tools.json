@@ -1,0 +1,388 @@
+{
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "execute_bash",
+        "description": null,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "command": {
+              "type": "string",
+              "description": "The command to execute"
+            },
+            "timeout": {
+              "type": "number",
+              "default": 120,
+              "description": "Optional timeout in seconds (max 600)"
+            },
+            "description": {
+              "type": "string",
+              "description": "Clear, concise description of what this command does in 5-10 words. Examples:\nInput: ls\nOutput: Lists files in current directory\n\nInput: git status\nOutput: Shows working tree status\n\nInput: npm install\nOutput: Installs package dependencies\n\nInput: mkdir foo\nOutput: Creates directory 'foo'"
+            }
+          },
+          "required": ["command"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_repo_structure",
+        "description": null,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "repo_path": {
+              "type": "string",
+              "description": "Absolute path to the repository directory to analyze"
+            },
+            "python_only": {
+              "type": "boolean",
+              "default": true,
+              "description": "If true, only show Python/Markdown/RST/TXT files. If false, show all files."
+            },
+            "gitignore": {
+              "type": "boolean",
+              "default": true,
+              "description": "If true, respect .gitignore patterns and skip ignored files/directories"
+            },
+            "json": {
+              "type": "boolean",
+              "default": false,
+              "description": "If true, output as JSON. If false, output as tree-style text."
+            },
+            "depth": {
+              "type": "integer",
+              "default": 2,
+              "description": "Maximum directory depth to traverse. 1 = root only, 2 = default (two levels deep)."
+            }
+          },
+          "required": ["repo_path"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "glob",
+        "description": null,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "pattern": {
+              "type": "string",
+              "description": "The glob pattern to match files against"
+            },
+            "path": {
+              "type": "string",
+              "description": "The directory to search in. If not specified, the current working directory will be used. IMPORTANT: Omit this field to use the default directory. DO NOT enter \"undefined\" or \"null\" - simply omit it for the default behavior. Must be a valid directory path if provided."
+            }
+          },
+          "required": ["pattern"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "ripgrep_search",
+        "description": null,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "pattern": {
+              "type": "string",
+              "description": "The regular expression pattern to search for in file contents"
+            },
+            "path": {
+              "type": "string",
+              "description": "File or directory to search in (rg PATH). Defaults to current working directory."
+            },
+            "glob": {
+              "type": "string",
+              "description": "Glob pattern to filter files (e.g. \"*.js\", \"*.{ts,tsx}\") - maps to rg --glob. When unspecified, matches all files."
+            },
+            "output_mode": {
+              "type": "string",
+              "enum": ["content", "files_with_matches", "count"],
+              "description": "Output mode: \"content\" shows matching lines (supports -A/-B/-C context, -n line numbers, head_limit), \"files_with_matches\" shows file paths (supports head_limit), \"count\" shows match counts (supports head_limit). Defaults to \"files_with_matches\"."
+            },
+            "-B": {
+              "type": "number",
+              "default": 0,
+              "description": "Number of lines to show before each match (rg -B). Requires output_mode: \"content\", ignored otherwise."
+            },
+            "-A": {
+              "type": "number",
+              "default": 0,
+              "description": "Number of lines to show after each match (rg -A). Requires output_mode: \"content\", ignored otherwise."
+            },
+            "-C": {
+              "type": "number",
+              "default": 0,
+              "description": "Number of lines to show before and after each match (rg -C). Requires output_mode: \"content\", ignored otherwise."
+            },
+            "-n": {
+              "type": "boolean",
+              "default": true,
+              "description": "Show line numbers in output (rg -n). Requires output_mode: \"content\", ignored otherwise."
+            },
+            "-i": {
+              "type": "boolean",
+              "default": false,
+              "description": "Case insensitive search (rg -i)"
+            },
+            "type": {
+              "type": "string",
+              "description": "File type to search (rg --type). Common types: js, py, rust, go, java, etc. More efficient than include for standard file types. When unspecified, matches all files."
+            },
+            "head_limit": {
+              "type": "number",
+              "description": "Limit output to first N lines/entries, equivalent to \"| head -N\". Works across all output modes: content (limits output lines), files_with_matches (limits file paths), count (limits count entries). When unspecified, shows all results from ripgrep."
+            },
+            "multiline": {
+              "type": "boolean",
+              "default": false,
+              "description": "Enable multiline mode where . matches newlines and patterns can span lines (rg -U --multiline-dotall)."
+            }
+          },
+          "required": ["pattern"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "list_files",
+        "description": null,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "The absolute path to the directory to list (must be absolute, not relative)"
+            },
+            "ignore": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "List of glob patterns to ignore"
+            }
+          },
+          "required": ["path"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "lsp",
+        "description": null,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "command": {
+              "type": "string",
+              "enum": ["definition", "references", "hover"],
+              "description": "The operation to perform"
+            },
+            "file": {
+              "type": "string",
+              "description": "Absolute path to the Python file"
+            },
+            "line": {
+              "type": "integer",
+              "description": "Line number where the symbol appears (1-indexed)"
+            },
+            "symbol": {
+              "type": "string",
+              "description": "The symbol name to look up (e.g., \"calculate\", \"User\", \"self\")"
+            },
+            "occurrence": {
+              "type": "integer",
+              "default": 1,
+              "description": "Which occurrence of the symbol on the line (1-indexed). Use when a symbol appears multiple times on the same line."
+            }
+          },
+          "required": ["command", "file", "line", "symbol"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "str_replace_editor",
+        "description": null,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "command": {
+              "type": "string",
+              "enum": ["view", "create", "str_replace", "insert"],
+              "description": "The command to run"
+            },
+            "path": {
+              "type": "string",
+              "description": "The absolute path to the file"
+            },
+            "file_text": {
+              "type": "string",
+              "description": "Required for `create` command. The content of the file to be created."
+            },
+            "old_str": {
+              "type": "string",
+              "description": "Required for `str_replace` command. The string in `path` to replace."
+            },
+            "new_str": {
+              "type": "string",
+              "description": "Optional for `str_replace` command (if not given, no string will be added). Required for `insert` command (the string to insert)."
+            },
+            "insert_line": {
+              "type": "integer",
+              "description": "Required for `insert` command. The `new_str` will be inserted AFTER this line number."
+            },
+            "view_range": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "Optional for `view` command when `path` is a file. Line range to display, e.g. [11, 12] shows lines 11-12. Use [start, -1] to show from start to end of file. Indexing starts at 1."
+            }
+          },
+          "required": ["command", "path"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "submit",
+        "description": null,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "message": {
+              "type": "string",
+              "default": "",
+              "description": "Short human-readable summary (commit-message-like) describing what was done or why you are stopping."
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "grep_search",
+        "description": null,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "pattern": {
+              "type": "string",
+              "description": "The regular expression pattern to search for in file contents (uses extended regex syntax)"
+            },
+            "path": {
+              "type": "string",
+              "default": ".",
+              "description": "The directory to search in. Defaults to current working directory."
+            },
+            "include": {
+              "type": "string",
+              "description": "Glob pattern to filter which files to search (e.g., \"*.py\", \"*.{ts,tsx}\", \"test_*.js\")"
+            }
+          },
+          "required": ["pattern"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "read",
+        "description": null,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Absolute path to the file to read"
+            },
+            "view_range": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "Line range to view [start_line, end_line]. Use -1 for end_line to read until end of file. Indexing starts at 1."
+            },
+            "concise": {
+              "type": "boolean",
+              "default": false,
+              "description": "Enable condensed view for Python files, eliding large function bodies."
+            }
+          },
+          "required": ["path"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "write",
+        "description": null,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Absolute path to the file to write"
+            },
+            "content": {
+              "type": "string",
+              "description": "The content to write to the file"
+            }
+          },
+          "required": ["path", "content"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "edit",
+        "description": null,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Absolute path to the file to edit"
+            },
+            "old_str": {
+              "type": "string",
+              "description": "The exact string to replace (must be unique in the file)"
+            },
+            "new_str": {
+              "type": "string",
+              "description": "The replacement string"
+            },
+            "enable_linting": {
+              "type": "boolean",
+              "default": false,
+              "description": "Enable Python syntax checking before saving."
+            }
+          },
+          "required": ["path", "old_str", "new_str"]
+        }
+      }
+    }
+  ]
+}

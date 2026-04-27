@@ -1,0 +1,69 @@
+#!/bin/bash
+
+# Default values
+PATTERN=""
+PATH_PARAM="."
+GLOB=""
+OUTPUT_MODE="files_with_matches"
+BEFORE=0
+AFTER=0
+CONTEXT=0
+LINE_NUMBERS=false
+IGNORE_CASE=false
+FILE_TYPE=""
+HEAD_LIMIT=""
+MULTILINE=false
+
+# Simple parser for named arguments
+while [[ "$#" -gt 0 ]]; do
+    case $1 in
+        --pattern) PATTERN="$2"; shift ;;
+        --path) PATH_PARAM="$2"; shift ;;
+        --glob) GLOB="$2"; shift ;;
+        --output_mode) OUTPUT_MODE="$2"; shift ;;
+        -B) BEFORE="$2"; shift ;;
+        -A) AFTER="$2"; shift ;;
+        -C) CONTEXT="$2"; shift ;;
+        -n) LINE_NUMBERS=true ;;
+        -i) IGNORE_CASE=true ;;
+        --type) FILE_TYPE="$2"; shift ;;
+        --head_limit) HEAD_LIMIT="$2"; shift ;;
+        --multiline) MULTILINE=true ;;
+    esac
+    shift
+done
+
+# 1. Basic Validation
+if [[ -z "$PATTERN" ]]; then
+    echo "Error: The 'pattern' parameter is required."
+    exit 1
+fi
+
+# 2. Build ripgrep command
+RG_CMD=("rg")
+
+# Output Mode Flags
+case $OUTPUT_MODE in
+    "files_with_matches") RG_CMD+=("-l") ;;
+    "count")              RG_CMD+=("-c") ;;
+    "content")            
+        [[ "$LINE_NUMBERS" == true ]] && RG_CMD+=("-n")
+        [[ "$BEFORE" -gt 0 ]] && RG_CMD+=("-B" "$BEFORE")
+        [[ "$AFTER" -gt 0 ]] && RG_CMD+=("-A" "$AFTER")
+        [[ "$CONTEXT" -gt 0 ]] && RG_CMD+=("-C" "$CONTEXT")
+        ;;
+esac
+
+# General Flags
+[[ "$IGNORE_CASE" == true ]] && RG_CMD+=("-i")
+[[ "$MULTILINE" == true ]]   && RG_CMD+=("-U" "--multiline-dotall")
+[[ -n "$GLOB" ]]             && RG_CMD+=("--glob" "$GLOB")
+[[ -n "$FILE_TYPE" ]]        && RG_CMD+=("--type" "$FILE_TYPE")
+
+# 3. Execution
+# We use --sort path for consistent output
+if [[ -n "$HEAD_LIMIT" ]]; then
+    "${RG_CMD[@]}" --sort path "$PATTERN" "$PATH_PARAM" 2>/dev/null | head -n "$HEAD_LIMIT"
+else
+    "${RG_CMD[@]}" --sort path "$PATTERN" "$PATH_PARAM" 2>/dev/null
+fi

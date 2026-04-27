@@ -1,0 +1,9 @@
+name: ClaudeCodeCLI
+platform: "linux"   # windows, linux,
+remote_tools_dir: 
+repo_folder: 
+mirror_folder: "/home/mirror_rollout"
+
+provider: litellm
+model: glm-4.7
+temperature: 1.0
